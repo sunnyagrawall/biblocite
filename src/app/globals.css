@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #f6f6fc;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #f6f6fc;
+    background-image:
+      radial-gradient(820px circle at 6% 4%, rgba(167, 139, 250, 0.26), transparent 58%),
+      radial-gradient(700px circle at 94% 10%, rgba(56, 189, 248, 0.22), transparent 55%),
+      radial-gradient(720px circle at 50% 98%, rgba(244, 114, 182, 0.15), transparent 60%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .bento-card {
+    @apply rounded-3xl border border-white/90 bg-white/85 shadow-bento backdrop-blur-md;
+  }
+
+  .aurora-pill {
+    @apply rounded-full border border-white/90 bg-white/80 shadow-pill backdrop-blur-md;
+  }
+
+  .aurora-input {
+    @apply w-full rounded-2xl border border-gray-200/90 bg-white px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle transition-all focus:border-aurora-violet focus:outline-none focus:shadow-focus;
+  }
+
+  .aurora-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-95 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-55;
+    background-image: linear-gradient(135deg, #7c3aed, #0ea5e9);
+  }
+
+  .aurora-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-ink transition-all hover:border-purple-200 hover:bg-aurora-soft/60 hover:text-aurora-ink disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .hanging-indent {
+    padding-left: 1.75rem;
+    text-indent: -1.75rem;
+  }
+}
