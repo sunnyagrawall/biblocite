@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
-import Link from "next/link";
 import { AssistantDrawer } from "@/components/AssistantDrawer";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
@@ -45,20 +44,13 @@ export default function RootLayout({
           {children}
         </main>
         <footer className="mt-auto px-4 pb-6 pt-2 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/80 pt-4 text-xs text-ink-subtle">
+          <div className="mx-auto flex max-w-6xl items-center gap-x-3 border-t border-white/80 pt-4 text-xs text-ink-subtle">
             <p className="whitespace-nowrap">
               <span className="font-semibold text-ink-muted">BibloCite</span>{" "}
               <span className="hidden sm:inline">
                 · Academic Citation &amp; Bibliography Assistant
               </span>
             </p>
-            <span className="hidden text-gray-300 sm:inline">·</span>
-            <Link
-              href="/docs"
-              className="whitespace-nowrap font-medium transition hover:text-aurora-ink"
-            >
-              Developers
-            </Link>
           </div>
         </footer>
         <AssistantDrawer />

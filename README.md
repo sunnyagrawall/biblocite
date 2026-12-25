@@ -13,8 +13,7 @@
 - **Citation Validator & Auto-Fixer (`/`):** Audit an existing citation against any style manual, detect formatting errors and missing fields, compute an accuracy score (0–100), and generate a corrected entry.
 - **Multi-Style Converter (`/`):** Auto-detect a citation's source style and convert it simultaneously across up to 6 academic styles.
 - **Reference Library (`/library`):** Save generated citations locally in the browser (`localStorage`), search/filter by style, and bulk export to `.txt`, `.md`, or `.bib`.
-- **Interactive API Docs (`/docs`):** Full OpenAPI 3.1 specification viewer with copyable `cURL`, JavaScript, and Python snippets plus a built-in **Try It Live** request tester.
-- **Structured API Key Manager (`/api-keys`):** Verify external client API keys and mint new HMAC-SHA256 signed API keys (`cite_live_...`) with custom scopes, rate limits, and expiry.
+- **Exported REST API & OpenAPI 3.1 Spec (`/api/v1/*`):** Full machine-readable specification available at `/api/v1/openapi.json` (compatible with Postman, Swagger UI, and Insomnia), documented below.
 
 ### Supported Citation Styles
 - **APA 7th Edition** (`apa7`)
@@ -125,7 +124,13 @@ curl -X POST "https://YOUR_DEPLOYMENT_URL/api/v1/citations/generate" \
    - `API_KEY_SIGNING_SECRET`
    - *(Optional)* `APP_API_KEYS` and `REVOKED_KEY_IDS`
 4. Deploy. Verify `GET /api/v1/health` returns `"status": "ok"` and `"aiReady": true`.
-5. Open `/api-keys` (using your `ADMIN_API_KEY`) to mint a scoped client API key for testing external requests on `/docs`.
+5. Mint a scoped client API key using `POST /api/v1/keys` with your `ADMIN_API_KEY`:
+   ```bash
+   curl -X POST "https://YOUR_DEPLOYMENT_URL/api/v1/keys" \
+     -H "Content-Type: application/json" \
+     -H "X-API-Key: YOUR_ADMIN_API_KEY" \
+     -d '{"label":"Faculty Evaluation","scopes":["citations:write","citations:validate","citations:convert"],"rateLimitPerMin":20,"expiresInDays":90}'
+   ```
 
 ---
 

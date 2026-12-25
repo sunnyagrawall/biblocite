@@ -16,7 +16,6 @@ export async function GET() {
     version: "1.0.0",
     aiReady: isGeminiConfigured(),
     supportedStyles: CITATION_STYLES.map((s) => s.id),
-    docsUrl: "/docs",
     openApiUrl: "/api/v1/openapi.json",
   });
 }
