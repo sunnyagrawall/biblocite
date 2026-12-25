@@ -1,7 +1,7 @@
 import { AppError } from "./http";
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
-const DEFAULT_MODEL = "gemini-3.8-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_FALLBACK_MODEL = "gemini-3.6-flash";
 
 export function isGeminiConfigured(): boolean {

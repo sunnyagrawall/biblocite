@@ -97,7 +97,7 @@ curl -X POST "https://YOUR_DEPLOYMENT_URL/api/v1/citations/generate" \
 2. **Configure environment variables:**
    Copy `.env.example` to `.env.local` and fill in your secrets:
    - `GEMINI_API_KEY` — free key from [Google AI Studio](https://aistudio.google.com/apikey)
-   - `GEMINI_MODEL` — defaults to `gemini-3.8-flash` (fallback: `gemini-3.6-flash`)
+   - `GEMINI_MODEL` — defaults to `gemini-3.5-flash-lite` (fallback: `gemini-3.6-flash`)
    - `ADMIN_API_KEY` — strong random string (generate with `node -e "console.log('cite_admin_' + require('crypto').randomBytes(24).toString('hex'))"`)
    - `API_KEY_SIGNING_SECRET` — strong random secret for HMAC-signed client API keys
 3. **Run development server:**
@@ -119,7 +119,7 @@ curl -X POST "https://YOUR_DEPLOYMENT_URL/api/v1/citations/generate" \
 2. Import the repository in **Vercel** (`New Project`).
 3. In **Settings → Environment Variables**, add:
    - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (`gemini-3.8-flash`)
+   - `GEMINI_MODEL` (`gemini-3.5-flash-lite`)
    - `GEMINI_FALLBACK_MODEL` (`gemini-3.6-flash`)
    - `ADMIN_API_KEY`
    - `API_KEY_SIGNING_SECRET`
