@@ -193,7 +193,7 @@ export function AssistantDrawer() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open BibloCite Assistant"
-          className="fixed bottom-10 right-5 z-50 inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-[1.03] hover:shadow-xl sm:bottom-8 sm:right-6"
+          className="fixed bottom-20 right-5 z-50 inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:scale-[1.03] hover:shadow-xl sm:bottom-16 sm:right-6"
           style={{
             backgroundImage: "linear-gradient(135deg, #7C3AED, #0EA5E9)",
           }}
