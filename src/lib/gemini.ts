@@ -47,12 +47,13 @@ async function callGeminiModel(
   apiKey: string,
   systemInstruction: string,
   userPrompt: string,
-  temperature: number
+  temperature: number,
+  timeoutMs: number
 ): Promise<{ text: string; model: string }> {
   const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45_000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(url, {
@@ -159,6 +160,8 @@ export async function generateStructuredJson<T>(options: {
   systemInstruction: string;
   userPrompt: string;
   temperature?: number;
+  attemptTimeoutMs?: number;
+  validate?: (value: T) => boolean;
 }): Promise<{ data: T; model: string; latencyMs: number }> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === "your_gemini_api_key_here") {
@@ -188,12 +191,16 @@ export async function generateStructuredJson<T>(options: {
         apiKey,
         options.systemInstruction,
         options.userPrompt,
-        options.temperature ?? 0.15
+        options.temperature ?? 0.15,
+        options.attemptTimeoutMs ?? 45_000
       );
       const cleaned = stripMarkdownFences(result.text);
       let data: T;
       try {
         data = JSON.parse(cleaned) as T;
+        if (options.validate && !options.validate(data)) {
+          throw new Error("Unexpected response structure");
+        }
       } catch {
         throw new AppError(
           502,
@@ -213,7 +220,8 @@ export async function generateStructuredJson<T>(options: {
         err instanceof AppError &&
         (err.code === "GEMINI_MODEL_NOT_FOUND" ||
           err.code === "UPSTREAM_RATE_LIMIT" ||
-          err.status === 502);
+          (err.code === "GEMINI_TIMEOUT" && options.attemptTimeoutMs !== undefined) ||
+          (err.status === 502 && err.code !== "GEMINI_AUTH_ERROR"));
       if (!canFallback) {
         throw err;
       }

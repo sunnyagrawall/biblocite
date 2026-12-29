@@ -41,7 +41,7 @@ function sanitizeUntrustedInput(value: string): string {
 }
 
 function stripHtmlTags(value: string | undefined): string {
-  if (!value) return "";
+  if (typeof value !== "string") return "";
   return value.replace(/<[^>]*>/g, "").trim();
 }
 
@@ -567,6 +567,8 @@ When including a citation, set "suggestedCitation" to:
       systemInstruction: SYSTEM_BASE,
       userPrompt,
       temperature: 0.25,
+      attemptTimeoutMs: 25_000,
+      validate: (data) => Boolean(data && stripHtmlTags(data.reply)),
     });
 
   const validStyles: CitationStyleId[] = [

@@ -74,7 +74,7 @@ export function AssistantDrawer() {
 
   async function sendMessage(textOverride?: string) {
     const content = (textOverride ?? input).trim();
-    if (!content || loading) return;
+    if (content.length < 2 || content.length > 2000 || loading) return;
 
     const userTurn: ChatTurn = {
       id: `u_${Date.now()}`,
@@ -82,14 +82,15 @@ export function AssistantDrawer() {
       content,
     };
 
-    const nextHistory = [...messages, userTurn]
+    const nextHistory = messages
       .filter((m) => !m.isError)
-      .slice(-8)
-      .map((m) => ({ role: m.role, content: m.content }));
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 1000) }));
 
     const libraryContext = loadLibrary()
-      .slice(0, 10)
-      .map((item) => `[${item.style}] ${item.formattedCitation}`);
+      .filter((item) => typeof item?.formattedCitation === "string")
+      .slice(0, 8)
+      .map((item) => `[${item.style}] ${item.formattedCitation}`.slice(0, 320));
 
     setMessages((prev) => [...prev, userTurn]);
     setInput("");
@@ -415,6 +416,7 @@ export function AssistantDrawer() {
           >
             <div className="flex items-end gap-2 rounded-2xl border border-gray-200 bg-white p-1.5 pl-3 focus-within:border-aurora-violet focus-within:shadow-focus">
               <textarea
+                maxLength={2000}
                 rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

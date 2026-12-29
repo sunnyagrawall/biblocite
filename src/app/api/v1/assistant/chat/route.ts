@@ -11,6 +11,7 @@ import {
 import { assistantChatRequestSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
 export async function OPTIONS() {
