@@ -40,12 +40,13 @@ export async function POST(request: Request) {
 
     const { result, model, latencyMs } = await validateCitation(parsed.data);
     return jsonSuccess(result, {
+      allowCrossOrigin: false,
       requestId,
       model,
       latencyMs,
       headers: rateLimitHeaders(rl),
     });
   } catch (err) {
-    return jsonError(err, { requestId });
+    return jsonError(err, { requestId, allowCrossOrigin: false });
   }
 }

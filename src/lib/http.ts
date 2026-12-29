@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { isIP } from "node:net";
 import { NextResponse } from "next/server";
 import type { ApiErrorEnvelope, ApiSuccessEnvelope } from "./types";
 
@@ -167,59 +168,32 @@ export function assertSameOrigin(request: Request): void {
     );
   }
 
-  const expectedHost =
-    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
-    request.headers.get("host")?.trim();
-
-  const origin = request.headers.get("origin");
-  if (origin && expectedHost) {
+  const target = new URL(request.url);
+  // Next can use an internal hostname in request.url. Host identifies the HTTP target.
+  const host = request.headers.get("host") ?? target.host;
+  const scheme = process.env.VERCEL === "1" ? "https:" : target.protocol;
+  const expectedOrigin = scheme + "//" + host.toLowerCase();
+  let origin = request.headers.get("origin");
+  if (origin === null) {
     try {
-      const originHost = new URL(origin).host;
-      if (originHost !== expectedHost) {
-        throw new AppError(
-          403,
-          "CROSS_ORIGIN_DENIED",
-          "Workspace UI endpoints accept same-origin requests only. Use /api/v1/* with an API key for external applications."
-        );
-      }
-    } catch (err) {
-      if (err instanceof AppError) throw err;
-      throw new AppError(403, "INVALID_ORIGIN", "Invalid request origin.");
+      origin = new URL(request.headers.get("referer") ?? "").origin;
+    } catch {
+      throw new AppError(403, "INVALID_ORIGIN", "A valid request origin is required.");
     }
-  } else {
-    const referer = request.headers.get("referer");
-    if (referer && expectedHost) {
-      try {
-        const refererHost = new URL(referer).host;
-        if (refererHost !== expectedHost) {
-          throw new AppError(
-            403,
-            "CROSS_ORIGIN_DENIED",
-            "Cross-origin referer denied."
-          );
-        }
-      } catch (err) {
-        if (err instanceof AppError) throw err;
-        throw new AppError(403, "INVALID_ORIGIN", "Invalid referer header.");
-      }
-    }
+  }
+  if (origin !== expectedOrigin) {
+    throw new AppError(403, "CROSS_ORIGIN_DENIED", "Workspace requests must come from the same origin.");
   }
 }
 
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim() ?? "";
-    if (first && first.length <= 64) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim() ?? "";
-  if (realIp && realIp.length <= 64) return realIp;
-  return "local";
+  const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
+  return process.env.VERCEL === "1" && ip && isIP(ip) ? ip : "local";
 }
 
 export async function parseJsonBody(request: Request): Promise<unknown> {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
-  if (!contentType.includes("application/json")) {
+  if (contentType.split(";", 1)[0].trim() !== "application/json") {
     throw new AppError(
       415,
       "UNSUPPORTED_MEDIA_TYPE",
@@ -239,19 +213,28 @@ export async function parseJsonBody(request: Request): Promise<unknown> {
     }
   }
 
-  let rawText: string;
+  const reader = request.body?.getReader();
+  if (!reader) throw new AppError(400, "INVALID_JSON", "A JSON object is required.");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let rawText = "";
+  let size = 0;
   try {
-    rawText = await request.text();
-  } catch {
-    throw new AppError(400, "INVALID_BODY", "Could not read request body.");
-  }
-
-  if (Buffer.byteLength(rawText, "utf8") > MAX_JSON_BODY_BYTES) {
-    throw new AppError(
-      413,
-      "PAYLOAD_TOO_LARGE",
-      `Request body exceeds the maximum allowed size of ${MAX_JSON_BODY_BYTES / 1024} KB.`
-    );
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_JSON_BODY_BYTES) {
+        throw new AppError(413, "PAYLOAD_TOO_LARGE", "Request body exceeds 64 KB.");
+      }
+      rawText += decoder.decode(value, { stream: true });
+    }
+    rawText += decoder.decode();
+  } catch (err) {
+    void reader.cancel().catch(() => {});
+    if (err instanceof AppError) throw err;
+    throw new AppError(400, "INVALID_BODY", "Could not read UTF-8 request body.");
+  } finally {
+    reader.releaseLock();
   }
 
   try {

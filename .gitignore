@@ -24,10 +24,8 @@ yarn-error.log*
 
 # Environment Variables (NEVER commit real secrets)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
 
 # Vercel
 .vercel

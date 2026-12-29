@@ -58,9 +58,9 @@ export async function POST(request: Request) {
 
     return jsonSuccess(
       { doi, metadata },
-      { requestId, headers: rateLimitHeaders(rl) }
+      { requestId, headers: rateLimitHeaders(rl), allowCrossOrigin: false }
     );
   } catch (err) {
-    return jsonError(err, { requestId });
+    return jsonError(err, { requestId, allowCrossOrigin: false });
   }
 }

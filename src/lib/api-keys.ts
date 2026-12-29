@@ -42,6 +42,8 @@ interface StaticKeyConfig {
 
 // In-memory sliding window store (resets per serverless cold start)
 const rateBuckets = new Map<string, number[]>();
+const MAX_RATE_BUCKETS = 10_000;
+let nextBucketSweep = 0;
 // Runtime revocation list for the current instance (combine with REVOKED_KEY_IDS env var for persistent revocation)
 const runtimeRevokedIds = new Set<string>();
 
@@ -131,7 +133,11 @@ function parseStaticKeys(): StaticKeyConfig[] {
     .map((entry) => entry.trim())
     .filter(Boolean)
     .map((entry, idx) => {
-      const [key, label, scopeStr, rpmStr] = entry.split(":");
+      const [key, label, ...settings] = entry.split(":");
+      const rpmStr = settings.length > 1 && /^\d+$/.test(settings[settings.length - 1])
+        ? settings.pop()
+        : undefined;
+      const scopeStr = settings.join(":");
       const scopes = scopeStr
         ? (scopeStr
             .split("|")
@@ -155,7 +161,7 @@ function parseStaticKeys(): StaticKeyConfig[] {
 }
 
 function maskKeyPrefix(rawKey: string): string {
-  if (rawKey.length < 28) return `${rawKey.slice(0, 8)}...`;
+  if (rawKey.length < 28) return `${rawKey.slice(0, 4)}...`;
   return `${rawKey.slice(0, 10)}...${rawKey.slice(-4)}`;
 }
 
@@ -296,6 +302,23 @@ export function checkRateLimit(
   const windowMs = 60_000;
   const windowStart = now - windowMs;
 
+  if (rateBuckets.size >= 1000 && now >= nextBucketSweep) {
+    for (const [key, list] of rateBuckets) {
+      if (list[list.length - 1] <= windowStart) rateBuckets.delete(key);
+    }
+    nextBucketSweep = now + windowMs;
+  }
+
+  if (!rateBuckets.has(bucketKey) && rateBuckets.size >= MAX_RATE_BUCKETS) {
+    return {
+      allowed: false,
+      limit: limitPerMin,
+      remaining: 0,
+      resetAtEpochSec: Math.ceil(nextBucketSweep / 1000),
+      retryAfterSec: Math.max(1, Math.ceil((nextBucketSweep - now) / 1000)),
+    };
+  }
+
   const timestamps = (rateBuckets.get(bucketKey) ?? []).filter(
     (t) => t > windowStart
   );
@@ -316,15 +339,6 @@ export function checkRateLimit(
 
   timestamps.push(now);
   rateBuckets.set(bucketKey, timestamps);
-
-  // Light cleanup to prevent unbounded growth in long-running processes
-  if (rateBuckets.size > 1000) {
-    for (const [key, list] of rateBuckets.entries()) {
-      const pruned = list.filter((t) => t > windowStart);
-      if (pruned.length === 0) rateBuckets.delete(key);
-      else rateBuckets.set(key, pruned);
-    }
-  }
 
   return {
     allowed: true,
