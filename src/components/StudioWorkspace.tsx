@@ -378,13 +378,13 @@ export function StudioWorkspace() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* TOP BENTO ROW: Main Action Card (8) + Style Picker Tile (4) */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* MAIN WIDE CITATION TILE */}
-        <section className="bento-card min-w-0 p-5 sm:p-7 lg:col-span-8">
+        <section className="bento-card min-w-0 p-4 sm:p-7 lg:col-span-8">
           <div className="mb-5 space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-ink sm:text-3xl">
               Instant Academic Citations
             </h1>
             <p className="text-sm text-ink-subtle">
@@ -394,8 +394,8 @@ export function StudioWorkspace() {
           </div>
 
           {/* Mode Tabs */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2 sm:items-center">
+            <div className="flex min-w-0 flex-wrap gap-1.5">
               {modes.map(({ id, label, icon: Icon }) => {
                 const active = tab === id;
                 return (
@@ -406,7 +406,7 @@ export function StudioWorkspace() {
                       setTab(id);
                       setError(null);
                     }}
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold transition sm:gap-1.5 sm:px-3.5 ${
                       active
                         ? "bg-aurora-soft text-aurora-ink"
                         : "bg-gray-100/90 text-ink-muted hover:bg-gray-200/70 hover:text-ink"
@@ -451,7 +451,7 @@ export function StudioWorkspace() {
                       value={doiInput}
                       onChange={(e) => setDoiInput(e.target.value)}
                       placeholder="DOI (e.g. 10.1109/CVPR.2016.90)"
-                      className="aurora-input flex-1"
+                      className="aurora-input min-w-0 flex-1"
                     />
                     <button
                       type="button"
@@ -556,7 +556,7 @@ export function StudioWorkspace() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => {
@@ -570,7 +570,7 @@ export function StudioWorkspace() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="aurora-btn-primary"
+                  className="aurora-btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <>
@@ -598,7 +598,7 @@ export function StudioWorkspace() {
                 placeholder="Paste one source per line (up to 25 sources)..."
                 className="aurora-input resize-y"
               />
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
                   <select
                     value={sortOrder}
@@ -633,7 +633,7 @@ export function StudioWorkspace() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="aurora-btn-primary"
+                  className="aurora-btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <>
@@ -661,7 +661,7 @@ export function StudioWorkspace() {
                 placeholder={`Paste a citation to check against ${activeStyleInfo.name}...`}
                 className="aurora-input resize-y"
               />
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => setValidateInput(SAMPLE_VALIDATE)}
@@ -672,7 +672,7 @@ export function StudioWorkspace() {
                 <button
                   type="submit"
                   disabled={loading || validateInput.trim().length < 5}
-                  className="aurora-btn-primary"
+                  className="aurora-btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <>
@@ -700,7 +700,7 @@ export function StudioWorkspace() {
                 placeholder="Paste any IEEE, APA, MLA, Chicago, Harvard, or Vancouver citation..."
                 className="aurora-input resize-y"
               />
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <span className="text-xs font-medium text-ink-subtle">From:</span>
                 <select
                   value={sourceStyle}
@@ -716,7 +716,7 @@ export function StudioWorkspace() {
                     </option>
                   ))}
                 </select>
-                <span className="ml-1 text-xs font-medium text-ink-subtle">
+                <span className="text-xs font-medium text-ink-subtle sm:ml-1">
                   To:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -739,7 +739,7 @@ export function StudioWorkspace() {
                   })}
                 </div>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => setConvertInput(SAMPLE_CONVERT)}
@@ -750,7 +750,7 @@ export function StudioWorkspace() {
                 <button
                   type="submit"
                   disabled={loading || convertInput.trim().length < 5}
-                  className="aurora-btn-primary"
+                  className="aurora-btn-primary w-full sm:w-auto"
                 >
                   {loading ? (
                     <>
@@ -770,7 +770,7 @@ export function StudioWorkspace() {
         </section>
 
         {/* SIDE STYLE PICKER BENTO TILE */}
-        <aside className="bento-card flex min-w-0 flex-col justify-between gap-4 p-5 lg:col-span-4">
+        <aside className="bento-card flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-5 lg:col-span-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">

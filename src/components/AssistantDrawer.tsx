@@ -215,11 +215,11 @@ export function AssistantDrawer() {
       {open && (
         <aside
           aria-label="BibloCite AI Citation Assistant"
-          className="fixed bottom-0 right-0 z-50 flex h-[86vh] w-full flex-col overflow-hidden border border-purple-100 bg-white shadow-2xl sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[410px] sm:rounded-3xl"
+          className="fixed bottom-0 right-0 z-50 flex h-[86dvh] max-h-[100dvh] w-full flex-col overflow-hidden border border-purple-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[410px] sm:rounded-3xl sm:pb-0"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-white px-4 py-3.5">
-            <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-gray-100 bg-white px-4 py-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <span
                 className="flex h-8 w-8 items-center justify-center rounded-full text-white shadow-sm"
                 style={{
@@ -228,8 +228,8 @@ export function AssistantDrawer() {
               >
                 <AssistantIcon className="h-4 w-4" />
               </span>
-              <div className="leading-tight">
-                <h2 className="text-sm font-bold text-ink">
+              <div className="min-w-0 leading-tight">
+                <h2 className="truncate text-sm font-bold text-ink">
                   BibloCite Assistant
                 </h2>
                 <p className="text-[11px] text-ink-subtle">
@@ -238,7 +238,7 @@ export function AssistantDrawer() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex w-full items-center justify-end gap-1.5 sm:w-auto">
               <select
                 aria-label="Assistant citation style"
                 value={style}

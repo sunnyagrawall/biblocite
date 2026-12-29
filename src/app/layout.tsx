@@ -38,9 +38,9 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="flex min-h-screen flex-col font-sans text-ink">
+      <body className="flex min-h-screen min-w-0 flex-col overflow-x-hidden font-sans text-ink">
         <Navbar />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 pb-10 pt-3 sm:px-6 sm:pt-4 lg:px-8">
           {children}
         </main>
         <footer className="mt-auto px-4 pb-6 pt-2 sm:px-6 lg:px-8">
