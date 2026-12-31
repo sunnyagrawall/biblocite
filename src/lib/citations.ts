@@ -542,6 +542,7 @@ ${sanitizeUntrustedInput(input.message)}
 </untrusted_source_data>
 
 Respond concisely, helpfully, and accurately using official citation manual rules.
+- Library entries ending in [excerpt] were shortened for this conversation. Review only the visible portion and never report omitted content as missing from the saved reference.
 - If the user asks to generate, fix, or convert a specific citation, populate "suggestedCitation" with the clean formatted citation, in-text forms, and valid BibTeX so the UI can show one-click Copy and Save buttons.
 - Otherwise set "suggestedCitation" to null.
 - Always provide 2 or 3 brief, helpful follow-up prompt suggestions (under 8 words each).

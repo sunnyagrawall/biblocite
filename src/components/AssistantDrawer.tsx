@@ -90,7 +90,11 @@ export function AssistantDrawer() {
     const libraryContext = loadLibrary()
       .filter((item) => typeof item?.formattedCitation === "string")
       .slice(0, 8)
-      .map((item) => `[${item.style}] ${item.formattedCitation}`.slice(0, 320));
+      .map((item) => {
+        const entry = `[${item.style}] ${item.formattedCitation}`;
+        const marker = " [excerpt]";
+        return entry.length <= 600 ? entry : entry.slice(0, 600 - marker.length) + marker;
+      });
 
     setMessages((prev) => [...prev, userTurn]);
     setInput("");

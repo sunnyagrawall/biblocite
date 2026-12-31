@@ -1,6 +1,7 @@
 "use client";
 
 import type { CitationResult, SavedReferenceItem } from "./types";
+import { extractDoi } from "./crossref";
 
 const STORAGE_KEY = "biblocite_saved_library_v1";
 
@@ -33,13 +34,13 @@ export function addToLibrary(
   tags: string[] = []
 ): SavedReferenceItem[] {
   const existing = loadLibrary();
-  const normalizedTitle = citation.metadata.title?.toLowerCase().trim() ?? "";
+  const doi = referenceDoi(citation);
   const alreadyExists = existing.some(
     (item) =>
       item.id === citation.id ||
-      (normalizedTitle &&
-        item.style === citation.style &&
-        item.formattedCitation.trim() === citation.formattedCitation.trim())
+      (item.style === citation.style &&
+        ((doi !== null && referenceDoi(item) === doi) ||
+          item.formattedCitation.trim() === citation.formattedCitation.trim()))
   );
 
   if (alreadyExists) return existing;
@@ -51,6 +52,12 @@ export function addToLibrary(
   const next = [newItem, ...existing];
   saveLibrary(next);
   return next;
+}
+
+function referenceDoi(item: CitationResult): string | null {
+  const doi = item.metadata?.doi?.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
+  if (doi && /^10\.\d{4,9}\/\S+$/i.test(doi)) return doi.toLowerCase();
+  return extractDoi(item.formattedCitation)?.toLowerCase() ?? null;
 }
 
 export function removeFromLibrary(id: string): SavedReferenceItem[] {
